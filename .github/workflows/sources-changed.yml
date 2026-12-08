@@ -58,6 +58,9 @@ jobs:
           set +e
           go run . "$GITHUB_WORKSPACE" baseline.tsv
           rc=$?
+          if [ ! -f /tmp/adapterload-report.md ]; then
+            echo "Adapter load check did not complete (exit $rc); see the run log." > /tmp/adapterload-report.md
+          fi
           { cat /tmp/adapterload-report.md; echo; cat /tmp/validation-report.md 2>/dev/null; } > /tmp/combined-report.md
           mv /tmp/combined-report.md /tmp/validation-report.md
           exit $rc
