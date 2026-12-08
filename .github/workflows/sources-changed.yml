@@ -38,6 +38,30 @@ jobs:
           STATUS_REPORT_PATH: /tmp/status-report.md
         run: python3 .github/scripts/sources_changed.py
 
+      # Load every file the way the ONIX adapter does before anything is
+      # published. A file that newly fails to load (not in baseline.tsv)
+      # stops the run here, so it never reaches schema.nfh.global.
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: .github/tools/adapterload/go.mod
+          cache-dependency-path: .github/tools/adapterload/go.sum
+
+      - name: Adapter load check
+        id: adapterload
+        working-directory: .github/tools/adapterload
+        env:
+          ADAPTERLOAD_REPORT: /tmp/adapterload-report.md
+        # The adapter result goes first in the validation report, so the
+        # issue never opens with "all sources passed" above a load failure.
+        run: |
+          set +e
+          go run . "$GITHUB_WORKSPACE" baseline.tsv
+          rc=$?
+          { cat /tmp/adapterload-report.md; echo; cat /tmp/validation-report.md 2>/dev/null; } > /tmp/combined-report.md
+          mv /tmp/combined-report.md /tmp/validation-report.md
+          exit $rc
+
       - name: Commit and push if changed
         id: commit
         run: |
@@ -52,6 +76,7 @@ jobs:
             git commit -m "sources-changed: sync new sources / clean up removed ones"
             git push
             echo "pushed=true" >> "$GITHUB_OUTPUT"
+            echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Trigger schema-browser rebuild
@@ -61,16 +86,18 @@ jobs:
         run: |
           gh api repos/beckn/schema-browser/dispatches \
             -f event_type=schema-aggregator-updated \
-            -F "client_payload[sha]=${{ github.sha }}"
+            -F "client_payload[sha]=${{ steps.commit.outputs.sha }}"
 
       - name: Update validation tracking issue
+        if: ${{ !cancelled() && (steps.adapterload.outcome == 'success' || steps.adapterload.outcome == 'failure') }}
         env:
           GH_TOKEN: ${{ github.token }}
-          HAS_FAILURES: ${{ steps.sync_new.outputs.has_failures }}
+          HAS_FAILURES: ${{ steps.sync_new.outputs.has_failures == 'true' || steps.adapterload.outcome == 'failure' }}
           VALIDATION_REPORT_PATH: /tmp/validation-report.md
         run: bash .github/scripts/update_tracking_issue.sh
 
       - name: Update repo status issue
+        if: ${{ !cancelled() && steps.commit.outcome == 'success' }}
         env:
           GH_TOKEN: ${{ github.token }}
           STATUS_REPORT_PATH: /tmp/status-report.md
