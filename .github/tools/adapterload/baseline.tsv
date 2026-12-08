@@ -1,0 +1,13 @@
+# Known failures accepted on 2026-12-08. One per line, tab-separated:
+#   LOAD-FAIL<TAB><Class>/<version>/attributes.yaml<TAB><reason>
+#   STRIP<TAB><Class>/<version>/attributes.yaml<TAB><component><TAB><reason>
+# A new LOAD-FAIL that is not listed here blocks the publish. Remove an entry
+# once the check reports it as clean.
+LOAD-FAIL	EnergyTrade/v0.3/attributes.yaml	refs the core-2.0.0-rc-eos-release tag, whose Schema.examples object kin-openapi rejects; superseded by v2.0
+LOAD-FAIL	EvChargingOffer/v1.0/attributes.yaml	same old core tag; superseded by v2.0
+LOAD-FAIL	EvChargingService/v1.0/attributes.yaml	same old core tag; superseded by v2.0
+STRIP	CodedValue/v2.1/attributes.yaml	CodedValue	@context names a coding authority; validated as sent by beckn-onix after #975
+STRIP	ServiceCoordination/v2.1/attributes.yaml	DeviationReasonCode	built on CodedValue
+STRIP	ServiceCoordination/v2.1/attributes.yaml	ServiceCategory	built on CodedValue
+STRIP	ServiceCoordinationResource/v2.1/attributes.yaml	ReferralCategory	built on CodedValue
+STRIP	ServiceCoordinationResource/v2.1/attributes.yaml	TargetServiceType	built on CodedValue
