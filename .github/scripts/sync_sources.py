@@ -67,7 +67,6 @@ from manifests import (
 REPO_ROOT = os.getcwd()
 
 TREE_URL_RE = re.compile(r"github\.com/([^/]+)/([^/]+)/tree/([^/]+)/(.+)$")
-VERSION_PREFIX_RE = re.compile(r"^v(\d.*)$")
 
 all_issues = []      # dicts: source_id, class_name, version, code, message
 all_deletions = []   # dicts: source_id, class_name
@@ -80,11 +79,6 @@ def parse_tree_url(url):
     if not m:
         raise ValueError(f"Could not parse GitHub tree URL: {url}")
     return m.groups()  # owner, repo, ref, subpath
-
-
-def normalize_version(name):
-    m = VERSION_PREFIX_RE.match(name)
-    return m.group(1) if m else name
 
 
 def load_failures(source_id):
@@ -356,14 +350,6 @@ def sync_one(source, ordered_source_ids):
 
             for version_name in valid_versions:
                 dest_version_path = os.path.join(class_dest, version_name)
-
-                # migration: drop an old stripped-prefix sibling left over from
-                # when we used to publish without the "v" (e.g. "2.0" -> "v2.0")
-                stripped = normalize_version(version_name)
-                if stripped != version_name:
-                    old_stripped_path = os.path.join(class_dest, stripped)
-                    if os.path.isdir(old_stripped_path):
-                        shutil.rmtree(old_stripped_path)
 
                 if os.path.exists(dest_version_path):
                     shutil.rmtree(dest_version_path)
