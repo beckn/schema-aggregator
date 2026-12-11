@@ -36,3 +36,8 @@ sources:
     schemaPath: "https://github.com/beckn/open-tourism/tree/main/ONT/schema"
     description: "Open Tourism network"
     tags: ["tourism", "travel"]
+
+  - id: beckn_dhp-specs_main_schema
+    schemaPath: "https://github.com/beckn/DHP-Specs/tree/main/schema"
+    description: "Decentralized Health Protocol (DHP) schema packs: Health participants, resources, offers, contracts, referrals, performance, consideration, settlement and entitlement"
+    tags: ["health", "dhp"]
