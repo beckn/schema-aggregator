@@ -1,0 +1,14 @@
+{
+  "schemas": [
+    "HealthConsideration",
+    "HealthContract",
+    "HealthEntitlement",
+    "HealthOffer",
+    "HealthParticipant",
+    "HealthPerformance",
+    "HealthReferral",
+    "HealthResource",
+    "HealthSettlement"
+  ],
+  "last_synced": "2026-12-11T16:13:30.374214+00:00"
+}
